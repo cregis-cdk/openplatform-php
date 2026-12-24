@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace CregisKit\OpenPlatform;
+namespace CregisCdk\OpenPlatform;
 
 /**
  * SDK error codes, mirroring the Node SDK `SDKErrorCode` enum.

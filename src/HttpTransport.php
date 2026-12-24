@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace CregisKit\OpenPlatform;
+namespace CregisCdk\OpenPlatform;
 
 /**
  * Pluggable HTTP transport. Inject a custom implementation into

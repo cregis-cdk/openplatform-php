@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace CregisKit\OpenPlatform;
+namespace CregisCdk\OpenPlatform;
 
 /**
  * SDK identification constants, kept in one place so the User-Agent and
@@ -11,7 +11,7 @@ namespace CregisKit\OpenPlatform;
 final class SdkInfo
 {
     /** Composer package name */
-    public const NAME = 'cregis-kit/openplatform-php';
+    public const NAME = 'cregis-cdk/openplatform-php';
 
     /** Package version */
     public const VERSION = '0.1.0';

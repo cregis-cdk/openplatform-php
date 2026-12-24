@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-use CregisKit\OpenPlatform\CallbackService;
-use CregisKit\OpenPlatform\Config;
-use CregisKit\OpenPlatform\CregisSDK;
-use CregisKit\OpenPlatform\CurlTransport;
-use CregisKit\OpenPlatform\CustodyErrors;
-use CregisKit\OpenPlatform\HttpClient;
-use CregisKit\OpenPlatform\HttpRequest;
-use CregisKit\OpenPlatform\HttpResponse;
-use CregisKit\OpenPlatform\HttpTransport;
-use CregisKit\OpenPlatform\SDKErrorCode;
-use CregisKit\OpenPlatform\SDKException;
-use CregisKit\OpenPlatform\SdkInfo;
-use CregisKit\OpenPlatform\Signer;
+use CregisCdk\OpenPlatform\CallbackService;
+use CregisCdk\OpenPlatform\Config;
+use CregisCdk\OpenPlatform\CregisSDK;
+use CregisCdk\OpenPlatform\CurlTransport;
+use CregisCdk\OpenPlatform\CustodyErrors;
+use CregisCdk\OpenPlatform\HttpClient;
+use CregisCdk\OpenPlatform\HttpRequest;
+use CregisCdk\OpenPlatform\HttpResponse;
+use CregisCdk\OpenPlatform\HttpTransport;
+use CregisCdk\OpenPlatform\SDKErrorCode;
+use CregisCdk\OpenPlatform\SDKException;
+use CregisCdk\OpenPlatform\SdkInfo;
+use CregisCdk\OpenPlatform\Signer;
 
 // ---------------------------------------------------------------------------
 // Zero-dependency autoloader (composer vendor/autoload is optional).
@@ -24,7 +24,7 @@ if (is_file($composerAutoload)) {
     require_once $composerAutoload;
 }
 spl_autoload_register(static function (string $class): void {
-    $prefix = 'CregisKit\\OpenPlatform\\';
+    $prefix = 'CregisCdk\\OpenPlatform\\';
     if (!str_starts_with($class, $prefix)) {
         return;
     }
@@ -321,8 +321,8 @@ function decodeBody(HttpRequest $request): array
 function assertSdkHeaders(HttpRequest $request): void
 {
     assertSame('application/json', $request->headers['Content-Type'] ?? null, 'Content-Type');
-    assertSame('cregis-kit/openplatform-php/0.1.0 (php)', $request->headers['User-Agent'] ?? null, 'User-Agent');
-    assertSame('cregis-kit/openplatform-php', $request->headers['X-SDK-Name'] ?? null, 'X-SDK-Name');
+    assertSame('cregis-cdk/openplatform-php/0.1.0 (php)', $request->headers['User-Agent'] ?? null, 'User-Agent');
+    assertSame('cregis-cdk/openplatform-php', $request->headers['X-SDK-Name'] ?? null, 'X-SDK-Name');
     assertSame('0.1.0', $request->headers['X-SDK-Version'] ?? null, 'X-SDK-Version');
     assertSame('php', $request->headers['X-SDK-Language'] ?? null, 'X-SDK-Language');
 }
@@ -385,10 +385,10 @@ function captureBusinessCall(string $name, callable $invoke): array
 section('Config and SDK identification');
 
 test('SdkInfo constants and User-Agent', function (): void {
-    assertSame('cregis-kit/openplatform-php', SdkInfo::NAME);
+    assertSame('cregis-cdk/openplatform-php', SdkInfo::NAME);
     assertSame('0.1.0', SdkInfo::VERSION);
     assertSame('php', SdkInfo::LANGUAGE);
-    assertSame('cregis-kit/openplatform-php/0.1.0 (php)', SdkInfo::userAgent());
+    assertSame('cregis-cdk/openplatform-php/0.1.0 (php)', SdkInfo::userAgent());
 });
 
 test('Config defaults and safe getConfig (never exposes appSecret)', function (): void {

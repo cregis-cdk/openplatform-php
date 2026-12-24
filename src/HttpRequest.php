@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace CregisKit\OpenPlatform;
+namespace CregisCdk\OpenPlatform;
 
 /**
  * Low-level HTTP request handed to an {@see HttpTransport}.

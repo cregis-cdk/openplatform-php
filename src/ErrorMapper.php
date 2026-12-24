@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace CregisKit\OpenPlatform;
+namespace CregisCdk\OpenPlatform;
 
 /**
  * Maps gateway/custody API business codes to SDK classifications and messages.

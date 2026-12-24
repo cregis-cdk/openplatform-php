@@ -6,7 +6,7 @@ Cregis 托管开放平台官方 PHP SDK，覆盖 **OAuth 授权、财务单元�
 
 - PHP >= 8.1（本地验证环境 PHP 8.4）
 - 运行时零第三方依赖：仅使用 PHP 内置的 cURL、JSON、hash 扩展
-- PSR-4：`CregisKit\OpenPlatform\` → `src/`
+- PSR-4：`CregisCdk\OpenPlatform\` → `src/`
 - 自动签名：Basic 与 Resource 两类签名，递归排序 key，与 Node/Java SDK 及网关校验逻辑一致
 - 统一异常模型 `SDKException`，保留原始业务码 `apiCode`、`traceId`、HTTP 状态及 custody 错误映射
 - 回调验签：HMAC-SHA256、时间窗防重放、appId 绑定
@@ -42,7 +42,7 @@ Cregis 托管开放平台官方 PHP SDK，覆盖 **OAuth 授权、财务单元�
 ## 安装
 
 ```bash
-composer require cregis-kit/openplatform-php
+composer require cregis-cdk/openplatform-php
 ```
 
 `composer.json` 要求：
@@ -65,7 +65,7 @@ composer require cregis-kit/openplatform-php
         { "type": "path", "url": "../openplatform-php" }
     ],
     "require": {
-        "cregis-kit/openplatform-php": "*"
+        "cregis-cdk/openplatform-php": "*"
     }
 }
 ```
@@ -77,8 +77,8 @@ composer require cregis-kit/openplatform-php
 ```php
 <?php
 
-use CregisKit\OpenPlatform\Config;
-use CregisKit\OpenPlatform\CregisSDK;
+use CregisCdk\OpenPlatform\Config;
+use CregisCdk\OpenPlatform\CregisSDK;
 
 $sdk = new CregisSDK(new Config(
     baseUrl: 'https://custody-sit.cregis.ae/openplatform', // SIT
@@ -141,8 +141,8 @@ $sdk->submitTask($authorizationId, $task['taskId'], ['confirmed' => true]);
 ## 配置
 
 ```php
-use CregisKit\OpenPlatform\Config;
-use CregisKit\OpenPlatform\CregisSDK;
+use CregisCdk\OpenPlatform\Config;
+use CregisCdk\OpenPlatform\CregisSDK;
 
 $config = new Config(
     baseUrl: 'https://custody-sit.cregis.ae/openplatform',
@@ -233,8 +233,8 @@ $sdk->createTreasuryUnit($authorizationId, [
 ```text
 Content-Type: application/json
 Accept: application/json
-User-Agent: cregis-kit/openplatform-php/0.1.0 (php)
-X-SDK-Name: cregis-kit/openplatform-php
+User-Agent: cregis-cdk/openplatform-php/0.1.0 (php)
+X-SDK-Name: cregis-cdk/openplatform-php
 X-SDK-Version: 0.1.0
 X-SDK-Language: php
 ```
@@ -500,7 +500,7 @@ try {
             // 验签通过，处理业务逻辑
         }
     );
-} catch (\CregisKit\OpenPlatform\SDKException $e) {
+} catch (\CregisCdk\OpenPlatform\SDKException $e) {
     http_response_code(400);
     // $e->getErrorCode() === SDKErrorCode::SIGNATURE_INVALID
 }
@@ -528,7 +528,7 @@ try {
 ### 直接使用 CallbackService
 
 ```php
-use CregisKit\OpenPlatform\CallbackService;
+use CregisCdk\OpenPlatform\CallbackService;
 
 $service = new CallbackService();
 
@@ -548,11 +548,11 @@ $isValid = $service->verifySignature([
 
 ## 错误处理
 
-所有 SDK 错误、HTTP 错误、API 业务错误统一抛出 `CregisKit\OpenPlatform\SDKException`（继承 `RuntimeException`）。
+所有 SDK 错误、HTTP 错误、API 业务错误统一抛出 `CregisCdk\OpenPlatform\SDKException`（继承 `RuntimeException`）。
 
 ```php
-use CregisKit\OpenPlatform\SDKException;
-use CregisKit\OpenPlatform\SDKErrorCode;
+use CregisCdk\OpenPlatform\SDKException;
+use CregisCdk\OpenPlatform\SDKErrorCode;
 
 try {
     $sdk->listUnitAccount($authorizationId, 80);
@@ -657,11 +657,11 @@ HTTP 层：
 默认使用 `CurlTransport`。测试或自定义网络层时，可实现 `HttpTransport` 并注入到 `CregisSDK` 或 `Config`：
 
 ```php
-use CregisKit\OpenPlatform\CregisSDK;
-use CregisKit\OpenPlatform\Config;
-use CregisKit\OpenPlatform\HttpRequest;
-use CregisKit\OpenPlatform\HttpResponse;
-use CregisKit\OpenPlatform\HttpTransport;
+use CregisCdk\OpenPlatform\CregisSDK;
+use CregisCdk\OpenPlatform\Config;
+use CregisCdk\OpenPlatform\HttpRequest;
+use CregisCdk\OpenPlatform\HttpResponse;
+use CregisCdk\OpenPlatform\HttpTransport;
 
 final class FakeTransport implements HttpTransport
 {
