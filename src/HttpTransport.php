@@ -1,0 +1,19 @@
+<?php
+
+declare(strict_types=1);
+
+namespace CregisKit\OpenPlatform;
+
+/**
+ * Pluggable HTTP transport. Inject a custom implementation into
+ * {@see CregisSDK} or {@see Config} for tests (no network required).
+ */
+interface HttpTransport
+{
+    /**
+     * Execute the request and return the raw response.
+     *
+     * @throws SDKException on transport failures (timeout / network error)
+     */
+    public function send(HttpRequest $request): HttpResponse;
+}

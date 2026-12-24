@@ -1,0 +1,27 @@
+{
+    "name": "cregis-kit/openplatform-php",
+    "description": "Cregis Custody OpenPlatform official PHP SDK - signing, HTTP client, error model, callback verification and all third-party business APIs.",
+    "type": "library",
+    "license": "MIT",
+    "keywords": [
+        "cregis",
+        "custody",
+        "openplatform",
+        "sdk",
+        "php",
+        "blockchain"
+    ],
+    "require": {
+        "php": "^8.1",
+        "ext-curl": "*",
+        "ext-json": "*"
+    },
+    "autoload": {
+        "psr-4": {
+            "CregisKit\\OpenPlatform\\": "src/"
+        }
+    },
+    "config": {
+        "sort-packages": true
+    }
+}
