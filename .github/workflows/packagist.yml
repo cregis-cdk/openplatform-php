@@ -1,0 +1,34 @@
+name: Sync Packagist
+
+# 通过打 tag（v*）触发 Packagist 更新；也可手动触发。
+# 凭据来自 cregis-cdk 组织级 Secrets：PACKAGIST_USERNAME / PACKAGIST_TOKEN
+# （不要在任何脚本/配置里写死 token）。
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  update-packagist:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Packagist update
+        env:
+          PACKAGIST_USERNAME: ${{ secrets.PACKAGIST_USERNAME }}
+          PACKAGIST_TOKEN: ${{ secrets.PACKAGIST_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "${PACKAGIST_USERNAME:-}" ] || [ -z "${PACKAGIST_TOKEN:-}" ]; then
+            echo "Missing org secrets PACKAGIST_USERNAME / PACKAGIST_TOKEN" >&2
+            exit 1
+          fi
+          code=$(curl -sS -o /tmp/resp.json -w '%{http_code}' -X POST \
+            "https://packagist.org/api/update-package?username=${PACKAGIST_USERNAME}&apiToken=${PACKAGIST_TOKEN}" \
+            -H 'Content-Type: application/json' \
+            -d '{"repository":{"url":"https://github.com/cregis-cdk/openplatform-php"}}')
+          cat /tmp/resp.json; echo
+          [ "$code" = "200" ] || { echo "Packagist update failed: HTTP $code" >&2; exit 1; }
