@@ -31,4 +31,4 @@ jobs:
             -H 'Content-Type: application/json' \
             -d '{"repository":{"url":"https://github.com/cregis-cdk/openplatform-php"}}')
           cat /tmp/resp.json; echo
-          [ "$code" = "200" ] || { echo "Packagist update failed: HTTP $code" >&2; exit 1; }
+          [ "$code" = "200" ] || [ "$code" = "202" ] || { echo "Packagist update failed: HTTP $code" >&2; exit 1; }
