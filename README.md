@@ -137,10 +137,10 @@ $auth = $sdk->getAuthorizationUrl([
 ]);
 
 $authorizeUrl = $auth['authorizeUrl'];
-// 授权成功后，授权页会返回 authorizeId（或首次注册企业返回的 authorizedId），由后端保存。
+// 授权成功后，授权页会返回 authorizationId（或首次注册企业返回的 authorizedId），由后端保存。
 
 // 2. 后续业务接口均使用 authorizationId
-$authorizationId = 'authorizeId-returned-by-authorization-page';
+$authorizationId = 'authorizationId-returned-by-authorization-page';
 
 // 3. 查询财务单元账户列表，找到 PAYIN 账户
 $unitId = 80;
@@ -329,7 +329,7 @@ X-SDK-Language: php
 
 ## API Reference
 
-所有接口均为 `POST`，路径相对于 `baseUrl`；`$authorizationId` 通常来自授权页返回的 `authorizeId`。
+所有接口均为 `POST`，路径相对于 `baseUrl`；`$authorizationId` 通常来自授权页返回的 `authorizationId`。
 
 - 返回值：网关响应 `{code, message, data, traceId}`。`code` 为 `0` 或 `200` 时返回 `data`（`json_decode(..., true)` 的关联数组）；响应无 `data` 字段时返回完整响应体；`data` 为 `null` 时返回 `null`（方法签名为 `?array`）。
 - 请求数组原样转发，不剔除 `null` 字段；签名计算按 JS 语义丢弃对象中的 `null` 属性，建议调用方省略无用字段。`$options` 接口会在发送前过滤：`listTreasuryUnits`、`listTransferOutOrders`、`listTransferInOrders`、`listActivities`、`listFundRecords`、`listUnitFundRecords` 按 JS truthy 过滤（`pageIndex` 保留 `0`）；`listTasks`、`getTaskDetail` 只省略 `null`。
@@ -364,7 +364,7 @@ $result = $sdk->getAuthorizationUrl([
 
 返回：`authorizeUrl`、`expiresIn`（秒）。
 
-> `POST /api/thirdparty/oauth/verify` 不是开发者接口，SDK 不提供对应方法。授权页 / Web SDK 会返回 `authorizeId`，后端保存后作为后续接口的 `authorizationId`。
+> `POST /api/thirdparty/oauth/verify` 不是开发者接口，SDK 不提供对应方法。授权页 / Web SDK 会返回 `authorizationId`，后端保存后作为后续接口的 `authorizationId`。
 
 ### 财务单元 Treasury Unit
 
