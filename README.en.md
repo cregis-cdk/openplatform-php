@@ -362,6 +362,8 @@ All APIs use `POST`, with paths relative to `baseUrl`; `$authorizationId` usuall
 
 ### OAuth Authorization
 
+> The authorization page language is carried by the returned `authorizeUrl`: the gateway writes a `language` parameter based on the request language (`Accept-Language`, `zh` / `en`), and the authorization page follows it automatically — no extra parameter is needed.
+
 | Method | Signature | Path | Description |
 |------|------|------|------|
 | `getAuthorizationUrl(array $params): ?array` | Basic | `/api/thirdparty/oauth/authorizeUrl` | Get the authorization URL |

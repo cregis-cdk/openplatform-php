@@ -362,6 +362,8 @@ X-SDK-Language: php
 
 ### OAuth 授权
 
+> 授权页语言由返回的 `authorizeUrl` 携带：网关按 `oauth/authorizeUrl` 请求头中的语言（`Accept-Language`，支持 `zh` / `en`）在授权地址上写入 `language` 参数，授权页自动按该语言展示与调用接口，无需额外传参。
+
 | 方法 | 签名 | 路径 | 说明 |
 |------|------|------|------|
 | `getAuthorizationUrl(array $params): ?array` | Basic | `/api/thirdparty/oauth/authorizeUrl` | 获取授权 URL |
