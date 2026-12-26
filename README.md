@@ -56,7 +56,7 @@ Cregis 托管开放平台官方 PHP SDK，覆盖 **OAuth 授权、财务单元�
 - 通过**三方平台接口**（`merchant/register`）创建的企业都是 **SHARED 共享 TEE 类型**，分两种共享模式：
   - **公共安全域**：没有独立的 DEDICATED 企业提供 TEE 环境时，企业共享平台公共 TEE 安全环境。
   - **私有安全域**：业务服务商（开发者）在 Custody 注册了 DEDICATED 企业时，其为商户代建的企业共享该独立 TEE（私有安全域）。
-- 模式 3 的 `belongToResourceKey` 由网关按授权记录 / 应用绑定自动注入，调用方**不能自行指定 `envMode` / `hostEcode`**（网关会剥离这两个字段）。
+- 模式 3 代建企业的环境归属由宿主企业授权自动确定，无需自行传入环境参数。
 - 本 SDK 对应方法：授权 `$sdk->getAuthorizationUrl(...)`；模式 3 代建企业 `$sdk->registerMerchant($request, $authorizationId)`。
 
 ---
@@ -495,7 +495,7 @@ $result = $sdk->getAuthorizationUrl([
 | `owner` | `{email, password, publicKey?}` | 否 | 内联创建企业负责人 |
 
 - 不传 `authorizationId`（或传 `null` / 空字符串）：使用 Basic 签名。
-- 传入非空 `authorizationId`：使用 Resource 签名，在 `basic.authorizationId` 中携带；网关校验授权记录并据此解析 `belongToResourceKey`。典型场景：把客户企业金库托管到该企业已开通的 DEDICATED 企业 TEE 环境时，只需传该企业对应的 `authorizationId`（无需且不能自行指定资源 key 或 `envMode` / `hostEcode`，网关会剥离这些字段；PHP SDK 原样转发请求数组）。
+- 传入非空 `authorizationId`：使用 Resource 签名，在 `basic.authorizationId` 中携带；网关校验授权记录并确定归属。典型场景：把客户企业金库托管到该企业已开通的 DEDICATED 企业 TEE 环境时，只需传该企业对应的 `authorizationId`。
 
 返回 `MerchantRegisterResult`：`ecode`、`vaultCode`、`authorizedId`（首次注册返回，可作为后续 `authorizationId`）、`resourceAccessKey`、`alreadyExists`、`merchant`（企业详情）。
 

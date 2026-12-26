@@ -56,7 +56,7 @@ The OpenPlatform supports three access modes. **The vault runtime environment (T
 - Enterprises created **through third-party platform APIs** (`merchant/register`) are all of the **SHARED shared TEE type**, with two sharing modes:
   - **Public security domain**: when no independent DEDICATED enterprise provides a TEE environment, the enterprise shares the platform's public TEE security environment.
   - **Private security domain**: when the business service provider (developer) has registered a DEDICATED enterprise in Custody, the enterprises it creates on behalf of merchants share that independent TEE (private security domain).
-- In mode 3, `belongToResourceKey` is automatically injected by the gateway based on the authorization record / app binding; the caller **cannot specify `envMode` / `hostEcode` on its own** (the gateway strips these two fields).
+- In mode 3, the environment of hosted enterprises is determined automatically by the host enterprise authorization — no environment parameters are needed.
 - Corresponding SDK methods: authorization `$sdk->getAuthorizationUrl(...)`; mode 3 enterprise creation on behalf `$sdk->registerMerchant($request, $authorizationId)`.
 
 ---
@@ -495,7 +495,7 @@ Create addresses by account ID. Returns `AccountAddressVO[]` (returns `null` whe
 | `owner` | `{email, password, publicKey?}` | No | Inline creation of the enterprise owner |
 
 - When `authorizationId` is not passed (or is `null` / an empty string): Basic signature is used.
-- When a non-empty `authorizationId` is passed: Resource signature is used and carried in `basic.authorizationId`; the gateway validates the authorization record and resolves `belongToResourceKey` accordingly. Typical scenario: to host a customer enterprise's vault in a DEDICATED enterprise TEE environment that the enterprise already has enabled, simply pass the `authorizationId` corresponding to that enterprise (no need, and not allowed, to specify the resource key or `envMode` / `hostEcode` yourself — the gateway strips these fields; the PHP SDK forwards the request array as-is).
+- When a non-empty `authorizationId` is passed: Resource signature is used and carried in `basic.authorizationId`; the gateway validates the authorization record and determines the ownership accordingly. Typical scenario: to host a customer enterprise's vault in a DEDICATED enterprise TEE environment that the enterprise already has enabled, simply pass the `authorizationId` corresponding to that enterprise.
 
 Returns `MerchantRegisterResult`: `ecode`, `vaultCode`, `authorizedId` (returned on first registration, can be used as a subsequent `authorizationId`), `resourceAccessKey`, `alreadyExists`, `merchant` (enterprise details).
 
