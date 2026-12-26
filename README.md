@@ -21,7 +21,7 @@
 
 # Cregis OpenPlatform PHP SDK
 
-**当前版本：0.1.0** · Composer 包：`cregis-cdk/openplatform-php` · 命名空间：`CregisCdk\OpenPlatform`
+**当前版本：0.2.0** · Composer 包：`cregis-cdk/openplatform-php` · 命名空间：`CregisCdk\OpenPlatform`
 
 ---
 
@@ -143,9 +143,9 @@ composer require cregis-cdk/openplatform-php
 declare(strict_types=1);
 
 use CregisCdk\OpenPlatform\Config;
-use CregisCdk\OpenPlatform\CregisSDK;
+use CregisCdk\OpenPlatform\CregisCdkClient;
 
-$sdk = new CregisSDK(new Config(
+$sdk = new CregisCdkClient(new Config(
     baseUrl: 'https://custody-sit.cregis.ae/openplatform', // SIT 环境
     appId: 'your-app-id-uuid',
     appSecret: 'your-app-secret',
@@ -218,7 +218,7 @@ $sdk->submitTask($authorizationId, $task['taskId'], ['confirmed' => true]);
 
 ```php
 use CregisCdk\OpenPlatform\Config;
-use CregisCdk\OpenPlatform\CregisSDK;
+use CregisCdk\OpenPlatform\CregisCdkClient;
 
 $config = new Config(
     baseUrl: 'https://custody-sit.cregis.ae/openplatform',
@@ -229,7 +229,7 @@ $config = new Config(
     callbackTimestampToleranceMs: 300000,
 );
 
-$sdk = new CregisSDK($config);
+$sdk = new CregisCdkClient($config);
 ```
 
 ### Config 参数
@@ -242,7 +242,7 @@ $sdk = new CregisSDK($config);
 | `timeout` | `int\|float` | 否 | `30` | HTTP 请求超时，单位 **秒**（`0` / 负数回退为 `30`） |
 | `debug` | `bool` | 否 | `false` | 为 `true` 时通过 `error_log` 输出请求 / 回调调试信息 |
 | `callbackTimestampToleranceMs` | `int` | 否 | `300000` | 回调 `X-Timestamp` 允许的时间偏差，单位 **毫秒**（默认 5 分钟）；设为 `0` 关闭时间窗校验 |
-| `transport` | `?HttpTransport` | 否 | `null` | 自定义 HTTP 传输实现（测试用），也可作为 `CregisSDK` 构造函数第二个参数传入 |
+| `transport` | `?HttpTransport` | 否 | `null` | 自定义 HTTP 传输实现（测试用），也可作为 `CregisCdkClient` 构造函数第二个参数传入 |
 
 `Config` 构造时立即校验，非法配置抛出 `SDKException`：
 
@@ -255,15 +255,15 @@ $sdk = new CregisSDK($config);
 
 `$sdk->getConfig()` 返回 `baseUrl` / `appId` / `timeout` / `debug`，不包含 `appSecret`。
 
-别名：`SdkConfig` 继承 `Config`，`CregisClient` 继承 `CregisSDK`，与 Java / Node SDK 命名保持一致。
+兼容别名：`CregisClient` / `CregisSDK` 继承 `CregisCdkClient`（旧版命名，已标记 `@deprecated`）；`SdkConfig` 继承 `Config`。
 
 ### 自定义 HTTP Transport
 
-默认使用 `CurlTransport`。测试或自定义网络层时，可实现 `HttpTransport` 并注入到 `CregisSDK` 或 `Config`：
+默认使用 `CurlTransport`。测试或自定义网络层时，可实现 `HttpTransport` 并注入到 `CregisCdkClient` 或 `Config`：
 
 ```php
 use CregisCdk\OpenPlatform\Config;
-use CregisCdk\OpenPlatform\CregisSDK;
+use CregisCdk\OpenPlatform\CregisCdkClient;
 use CregisCdk\OpenPlatform\HttpRequest;
 use CregisCdk\OpenPlatform\HttpResponse;
 use CregisCdk\OpenPlatform\HttpTransport;
@@ -279,8 +279,8 @@ final class FakeTransport implements HttpTransport
     }
 }
 
-// 注入到 CregisSDK（优先级最高）
-$sdk = new CregisSDK(
+// 注入到 CregisCdkClient（优先级最高）
+$sdk = new CregisCdkClient(
     new Config(
         baseUrl: 'http://localhost:1000',
         appId: '00000000-0000-4000-8000-000000000000',
@@ -290,7 +290,7 @@ $sdk = new CregisSDK(
 );
 
 // 或通过 Config 的 transport 参数注入
-$sdk = new CregisSDK(new Config(
+$sdk = new CregisCdkClient(new Config(
     baseUrl: 'http://localhost:1000',
     appId: '00000000-0000-4000-8000-000000000000',
     appSecret: 'test-app-secret',
@@ -343,9 +343,9 @@ PHP 无法区分空数组 `[]` 与空对象 `{}`，SDK 约定：
 ```text
 Content-Type: application/json
 Accept: application/json
-User-Agent: cregis-cdk/openplatform-php/0.1.0 (php)
+User-Agent: cregis-cdk/openplatform-php/0.2.0 (php)
 X-SDK-Name: cregis-cdk/openplatform-php
-X-SDK-Version: 0.1.0
+X-SDK-Version: 0.2.0
 X-SDK-Language: php
 ```
 

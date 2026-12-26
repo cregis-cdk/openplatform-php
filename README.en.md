@@ -21,7 +21,7 @@
 
 # Cregis OpenPlatform PHP SDK
 
-**Current version: 0.1.0** · Composer package: `cregis-cdk/openplatform-php` · Namespace: `CregisCdk\OpenPlatform`
+**Current version: 0.2.0** · Composer package: `cregis-cdk/openplatform-php` · Namespace: `CregisCdk\OpenPlatform`
 
 ---
 
@@ -143,9 +143,9 @@ Complete flow: create config → get authorization URL → query unit accounts �
 declare(strict_types=1);
 
 use CregisCdk\OpenPlatform\Config;
-use CregisCdk\OpenPlatform\CregisSDK;
+use CregisCdk\OpenPlatform\CregisCdkClient;
 
-$sdk = new CregisSDK(new Config(
+$sdk = new CregisCdkClient(new Config(
     baseUrl: 'https://custody-sit.cregis.ae/openplatform', // SIT environment
     appId: 'your-app-id-uuid',
     appSecret: 'your-app-secret',
@@ -218,7 +218,7 @@ All return values are associative arrays produced by `json_decode(..., true)` (f
 
 ```php
 use CregisCdk\OpenPlatform\Config;
-use CregisCdk\OpenPlatform\CregisSDK;
+use CregisCdk\OpenPlatform\CregisCdkClient;
 
 $config = new Config(
     baseUrl: 'https://custody-sit.cregis.ae/openplatform',
@@ -229,7 +229,7 @@ $config = new Config(
     callbackTimestampToleranceMs: 300000,
 );
 
-$sdk = new CregisSDK($config);
+$sdk = new CregisCdkClient($config);
 ```
 
 ### Config Parameters
@@ -242,7 +242,7 @@ $sdk = new CregisSDK($config);
 | `timeout` | `int\|float` | No | `30` | HTTP request timeout, in **seconds** (`0` / negative values fall back to `30`) |
 | `debug` | `bool` | No | `false` | When `true`, outputs request / callback debug info via `error_log` |
 | `callbackTimestampToleranceMs` | `int` | No | `300000` | Allowed time deviation for callback `X-Timestamp`, in **milliseconds** (5 minutes by default); set to `0` to disable timestamp window validation |
-| `transport` | `?HttpTransport` | No | `null` | Custom HTTP transport implementation (for testing); can also be passed as the second argument to the `CregisSDK` constructor |
+| `transport` | `?HttpTransport` | No | `null` | Custom HTTP transport implementation (for testing); can also be passed as the second argument to the `CregisCdkClient` constructor |
 
 `Config` validates immediately upon construction; invalid configuration throws `SDKException`:
 
@@ -255,15 +255,15 @@ $sdk = new CregisSDK($config);
 
 `$sdk->getConfig()` returns `baseUrl` / `appId` / `timeout` / `debug`, and does not include `appSecret`.
 
-Aliases: `SdkConfig` extends `Config`, `CregisClient` extends `CregisSDK`, keeping naming consistent with the Java / Node SDKs.
+Compatibility aliases: `CregisClient` / `CregisSDK` extend `CregisCdkClient` (legacy names, marked `@deprecated`); `SdkConfig` extends `Config`.
 
 ### Custom HTTP Transport
 
-By default `CurlTransport` is used. For testing or a custom network layer, implement `HttpTransport` and inject it into `CregisSDK` or `Config`:
+By default `CurlTransport` is used. For testing or a custom network layer, implement `HttpTransport` and inject it into `CregisCdkClient` or `Config`:
 
 ```php
 use CregisCdk\OpenPlatform\Config;
-use CregisCdk\OpenPlatform\CregisSDK;
+use CregisCdk\OpenPlatform\CregisCdkClient;
 use CregisCdk\OpenPlatform\HttpRequest;
 use CregisCdk\OpenPlatform\HttpResponse;
 use CregisCdk\OpenPlatform\HttpTransport;
@@ -279,8 +279,8 @@ final class FakeTransport implements HttpTransport
     }
 }
 
-// Inject into CregisSDK (highest priority)
-$sdk = new CregisSDK(
+// Inject into CregisCdkClient (highest priority)
+$sdk = new CregisCdkClient(
     new Config(
         baseUrl: 'http://localhost:1000',
         appId: '00000000-0000-4000-8000-000000000000',
@@ -290,7 +290,7 @@ $sdk = new CregisSDK(
 );
 
 // Or inject via Config's transport parameter
-$sdk = new CregisSDK(new Config(
+$sdk = new CregisCdkClient(new Config(
     baseUrl: 'http://localhost:1000',
     appId: '00000000-0000-4000-8000-000000000000',
     appSecret: 'test-app-secret',
@@ -343,9 +343,9 @@ Every request carries identifying headers in the same format as the Node SDK:
 ```text
 Content-Type: application/json
 Accept: application/json
-User-Agent: cregis-cdk/openplatform-php/0.1.0 (php)
+User-Agent: cregis-cdk/openplatform-php/0.2.0 (php)
 X-SDK-Name: cregis-cdk/openplatform-php
-X-SDK-Version: 0.1.0
+X-SDK-Version: 0.2.0
 X-SDK-Language: php
 ```
 

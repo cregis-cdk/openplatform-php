@@ -6,7 +6,7 @@ namespace CregisCdk\OpenPlatform;
 
 /**
  * Pluggable HTTP transport. Inject a custom implementation into
- * {@see CregisSDK} or {@see Config} for tests (no network required).
+ * {@see CregisCdkClient} or {@see Config} for tests (no network required).
  */
 interface HttpTransport
 {

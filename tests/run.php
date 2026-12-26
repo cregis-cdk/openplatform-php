@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use CregisCdk\OpenPlatform\CallbackService;
 use CregisCdk\OpenPlatform\Config;
-use CregisCdk\OpenPlatform\CregisSDK;
+use CregisCdk\OpenPlatform\CregisCdkClient;
 use CregisCdk\OpenPlatform\CurlTransport;
 use CregisCdk\OpenPlatform\CustodyErrors;
 use CregisCdk\OpenPlatform\HttpClient;
@@ -321,9 +321,9 @@ function decodeBody(HttpRequest $request): array
 function assertSdkHeaders(HttpRequest $request): void
 {
     assertSame('application/json', $request->headers['Content-Type'] ?? null, 'Content-Type');
-    assertSame('cregis-cdk/openplatform-php/0.1.0 (php)', $request->headers['User-Agent'] ?? null, 'User-Agent');
+    assertSame('cregis-cdk/openplatform-php/0.2.0 (php)', $request->headers['User-Agent'] ?? null, 'User-Agent');
     assertSame('cregis-cdk/openplatform-php', $request->headers['X-SDK-Name'] ?? null, 'X-SDK-Name');
-    assertSame('0.1.0', $request->headers['X-SDK-Version'] ?? null, 'X-SDK-Version');
+    assertSame('0.2.0', $request->headers['X-SDK-Version'] ?? null, 'X-SDK-Version');
     assertSame('php', $request->headers['X-SDK-Language'] ?? null, 'X-SDK-Language');
 }
 
@@ -374,7 +374,7 @@ function assertBasicSignature(array $body, string $context = ''): void
 function captureBusinessCall(string $name, callable $invoke): array
 {
     $transport = new MockTransport([okResponse(['endpoint' => $name])]);
-    $sdk = new CregisSDK(makeConfig(), $transport);
+    $sdk = new CregisCdkClient(makeConfig(), $transport);
     $result = $invoke($sdk);
     return ['request' => $transport->lastRequest(), 'result' => $result];
 }
@@ -386,13 +386,13 @@ section('Config and SDK identification');
 
 test('SdkInfo constants and User-Agent', function (): void {
     assertSame('cregis-cdk/openplatform-php', SdkInfo::NAME);
-    assertSame('0.1.0', SdkInfo::VERSION);
+    assertSame('0.2.0', SdkInfo::VERSION);
     assertSame('php', SdkInfo::LANGUAGE);
-    assertSame('cregis-cdk/openplatform-php/0.1.0 (php)', SdkInfo::userAgent());
+    assertSame('cregis-cdk/openplatform-php/0.2.0 (php)', SdkInfo::userAgent());
 });
 
 test('Config defaults and safe getConfig (never exposes appSecret)', function (): void {
-    $sdk = new CregisSDK(makeConfig(['timeout' => 5000, 'debug' => true]));
+    $sdk = new CregisCdkClient(makeConfig(['timeout' => 5000, 'debug' => true]));
     $config = $sdk->getConfig();
     assertSame([
         'baseUrl' => TEST_BASE_URL,
@@ -813,7 +813,7 @@ function callbackRequest(
 }
 
 test('onCallback accepts a valid callback and passes payload + event', function (): void {
-    $sdk = new CregisSDK(makeConfig());
+    $sdk = new CregisCdkClient(makeConfig());
     $data = ['unitId' => 123, 'orderId' => 'ORD-001'];
     $event = 'transaction.completed';
 
@@ -834,7 +834,7 @@ test('onCallback accepts a valid callback and passes payload + event', function 
 });
 
 test('onCallback accepts uppercase headers, no sha256 prefix, and sha256= prefix', function (): void {
-    $sdk = new CregisSDK(makeConfig());
+    $sdk = new CregisCdkClient(makeConfig());
     $data = ['unitId' => 1];
 
     $request = callbackRequest($data, null, null, null, TEST_APP_ID, false);
@@ -851,7 +851,7 @@ test('onCallback accepts uppercase headers, no sha256 prefix, and sha256= prefix
 });
 
 test('onCallback rejects missing required headers', function (): void {
-    $sdk = new CregisSDK(makeConfig());
+    $sdk = new CregisCdkClient(makeConfig());
     $baseHeaders = [
         'x-app-id' => TEST_APP_ID,
         'x-timestamp' => nowMs(),
@@ -871,7 +871,7 @@ test('onCallback rejects missing required headers', function (): void {
 });
 
 test('onCallback rejects foreign appId and reports appId message', function (): void {
-    $sdk = new CregisSDK(makeConfig());
+    $sdk = new CregisCdkClient(makeConfig());
     $otherAppId = '22222222-2222-4222-8222-222222222222';
     $request = callbackRequest(['unitId' => 1], null, null, null, $otherAppId);
     $called = false;
@@ -891,7 +891,7 @@ test('onCallback enforces timestamp replay window, custom tolerance and disabled
     // 10 minutes old -> rejected by default 5 minute window.
     $staleTs = (string) ((int) floor(microtime(true) * 1000) - 10 * 60 * 1000);
     $staleRequest = callbackRequest($data, null, $staleTs);
-    $sdk = new CregisSDK(makeConfig());
+    $sdk = new CregisCdkClient(makeConfig());
     $e = assertThrows(SDKException::class, function () use ($sdk, $staleRequest): void {
         $sdk->onCallback($staleRequest, static function (): void {
         });
@@ -900,7 +900,7 @@ test('onCallback enforces timestamp replay window, custom tolerance and disabled
     assertStringContains('timestamp', $e->getMessage());
 
     // Custom 15 minute tolerance accepts it.
-    $sdkWide = new CregisSDK(makeConfig(['callbackTimestampToleranceMs' => 15 * 60 * 1000]));
+    $sdkWide = new CregisCdkClient(makeConfig(['callbackTimestampToleranceMs' => 15 * 60 * 1000]));
     $called = false;
     $sdkWide->onCallback($staleRequest, function () use (&$called): void {
         $called = true;
@@ -910,7 +910,7 @@ test('onCallback enforces timestamp replay window, custom tolerance and disabled
     // tolerance 0 disables the window.
     $oldTs = (string) ((int) floor(microtime(true) * 1000) - 24 * 60 * 60 * 1000);
     $oldRequest = callbackRequest($data, null, $oldTs);
-    $sdkNoWindow = new CregisSDK(makeConfig(['callbackTimestampToleranceMs' => 0]));
+    $sdkNoWindow = new CregisCdkClient(makeConfig(['callbackTimestampToleranceMs' => 0]));
     $called = false;
     $sdkNoWindow->onCallback($oldRequest, function () use (&$called): void {
         $called = true;
@@ -929,7 +929,7 @@ test('onCallback enforces timestamp replay window, custom tolerance and disabled
 });
 
 test('onCallback rejects tampered body and invalid signatures', function (): void {
-    $sdk = new CregisSDK(makeConfig());
+    $sdk = new CregisCdkClient(makeConfig());
     $ts = nowMs();
     $signature = (new CallbackService())->buildSignature(
         TEST_APP_SECRET,
@@ -1131,7 +1131,7 @@ section('HTTP flows (mock transport)');
 
 test('HTTP headers, timeout, URL joining and Basic Authorization are sent', function (): void {
     $transport = new MockTransport([okResponse(['authorizeUrl' => 'https://auth.example/x', 'expiresIn' => 7200])]);
-    $sdk = new CregisSDK(makeConfig(['baseUrl' => TEST_BASE_URL . '/', 'timeout' => 5]), $transport);
+    $sdk = new CregisCdkClient(makeConfig(['baseUrl' => TEST_BASE_URL . '/', 'timeout' => 5]), $transport);
     $result = $sdk->getAuthorizationUrl(['state' => 's', 'callback' => 'cb', 'token' => 'tk']);
 
     assertSame(['authorizeUrl' => 'https://auth.example/x', 'expiresIn' => 7200], $result);
@@ -1149,14 +1149,14 @@ test('registerMerchant uses Basic signing by default and Resource when authoriza
     $req = ['legalName' => 'Acme', 'appId' => TEST_APP_ID];
 
     $transport = new MockTransport([okResponse(['alreadyExists' => false])]);
-    $sdk = new CregisSDK(makeConfig(), $transport);
+    $sdk = new CregisCdkClient(makeConfig(), $transport);
     $sdk->registerMerchant($req);
     $body = decodeBody($transport->lastRequest());
     assertBasicSignature($body, 'registerMerchant basic');
     assertSame($req, $body['business']);
 
     $transport2 = new MockTransport([okResponse(['alreadyExists' => false])]);
-    $sdk2 = new CregisSDK(makeConfig(), $transport2);
+    $sdk2 = new CregisCdkClient(makeConfig(), $transport2);
     $sdk2->registerMerchant($req, TEST_AUTHORIZATION_ID);
     $body2 = decodeBody($transport2->lastRequest());
     assertResourceSignature($body2, TEST_AUTHORIZATION_ID, 'registerMerchant resource');
@@ -1165,7 +1165,7 @@ test('registerMerchant uses Basic signing by default and Resource when authoriza
 
 test('empty business is sent as {} (not []) and signed as {}', function (): void {
     $transport = new MockTransport([okResponse([])]);
-    $sdk = new CregisSDK(makeConfig(), $transport);
+    $sdk = new CregisCdkClient(makeConfig(), $transport);
     $sdk->listUnitAccount(TEST_AUTHORIZATION_ID, 7);
     $request = $transport->lastRequest();
     assertSame(TEST_BASE_URL . '/api/thirdparty/treasury/list-unit-account/7', $request->url);
@@ -1188,7 +1188,7 @@ test('empty business is sent as {} (not []) and signed as {}', function (): void
 
 test('createUnitAddress encodes path segments like JS encodeURIComponent', function (): void {
     $transport = new MockTransport([okResponse([])]);
-    $sdk = new CregisSDK(makeConfig(), $transport);
+    $sdk = new CregisCdkClient(makeConfig(), $transport);
     $sdk->createUnitAddress(TEST_AUTHORIZATION_ID, [
         'unitId' => 1,
         'accountType' => 'PAYOUT',
@@ -1208,7 +1208,7 @@ test('createUnitAddress encodes path segments like JS encodeURIComponent', funct
 
 test('query options preserve pageIndex=0 and omit empty option fields like Node', function (): void {
     $transport = new MockTransport([okResponse(['records' => [], 'total' => 0, 'current' => 1, 'size' => 10])]);
-    $sdk = new CregisSDK(makeConfig(), $transport);
+    $sdk = new CregisCdkClient(makeConfig(), $transport);
     $sdk->listTransferOutOrders(TEST_AUTHORIZATION_ID, [
         'pageIndex' => 0,
         'pageSize' => 10,
@@ -1225,7 +1225,7 @@ test('query options preserve pageIndex=0 and omit empty option fields like Node'
     assertResourceSignature($body, TEST_AUTHORIZATION_ID, 'listTransferOutOrders');
 
     $transportEmpty = new MockTransport([okResponse([])]);
-    $sdkEmpty = new CregisSDK(makeConfig(), $transportEmpty);
+    $sdkEmpty = new CregisCdkClient(makeConfig(), $transportEmpty);
     $sdkEmpty->listTransferOutOrders(TEST_AUTHORIZATION_ID, []);
     $bodyEmpty = decodeBody($transportEmpty->lastRequest());
     assertSame([], $bodyEmpty['business']);
@@ -1282,7 +1282,7 @@ test('all 26 business endpoints: URL, method, business payload and signature', f
     /**
      * @var list<array{
      *   name: string,
-     *   invoke: callable(CregisSDK): mixed,
+     *   invoke: callable(CregisCdkClient): mixed,
      *   path: string,
      *   auth: string|null,
      *   business: array<mixed>,
@@ -1292,7 +1292,7 @@ test('all 26 business endpoints: URL, method, business payload and signature', f
     $specs = [
         [
             'name' => 'getAuthorizationUrl',
-            'invoke' => fn (CregisSDK $sdk) => $sdk->getAuthorizationUrl([
+            'invoke' => fn (CregisCdkClient $sdk) => $sdk->getAuthorizationUrl([
                 'permissions' => ['read'],
                 'state' => 's',
                 'callback' => 'https://cb.example/x',
@@ -1305,21 +1305,21 @@ test('all 26 business endpoints: URL, method, business payload and signature', f
         ],
         [
             'name' => 'createTreasuryUnit',
-            'invoke' => fn (CregisSDK $sdk) => $sdk->createTreasuryUnit(TEST_AUTHORIZATION_ID, $treasuryReq),
+            'invoke' => fn (CregisCdkClient $sdk) => $sdk->createTreasuryUnit(TEST_AUTHORIZATION_ID, $treasuryReq),
             'path' => '/api/thirdparty/treasury/create',
             'auth' => TEST_AUTHORIZATION_ID,
             'business' => $treasuryReq,
         ],
         [
             'name' => 'createCustomUnit',
-            'invoke' => fn (CregisSDK $sdk) => $sdk->createCustomUnit(TEST_AUTHORIZATION_ID, $customReq),
+            'invoke' => fn (CregisCdkClient $sdk) => $sdk->createCustomUnit(TEST_AUTHORIZATION_ID, $customReq),
             'path' => '/api/thirdparty/treasury/create-custom',
             'auth' => TEST_AUTHORIZATION_ID,
             'business' => $customReq,
         ],
         [
             'name' => 'listTreasuryUnits',
-            'invoke' => fn (CregisSDK $sdk) => $sdk->listTreasuryUnits(TEST_AUTHORIZATION_ID, [
+            'invoke' => fn (CregisCdkClient $sdk) => $sdk->listTreasuryUnits(TEST_AUTHORIZATION_ID, [
                 'pageSize' => 10,
                 'pageNum' => 1,
                 'sortFields' => 'createTime_d',
@@ -1330,35 +1330,35 @@ test('all 26 business endpoints: URL, method, business payload and signature', f
         ],
         [
             'name' => 'getTreasuryUnitAddress',
-            'invoke' => fn (CregisSDK $sdk) => $sdk->getTreasuryUnitAddress(TEST_AUTHORIZATION_ID, $addressReq),
+            'invoke' => fn (CregisCdkClient $sdk) => $sdk->getTreasuryUnitAddress(TEST_AUTHORIZATION_ID, $addressReq),
             'path' => '/api/thirdparty/treasury/address',
             'auth' => TEST_AUTHORIZATION_ID,
             'business' => $addressReq,
         ],
         [
             'name' => 'getUnitAddressByAccount',
-            'invoke' => fn (CregisSDK $sdk) => $sdk->getUnitAddressByAccount(TEST_AUTHORIZATION_ID, 42, ['accountType' => 'PAYOUT']),
+            'invoke' => fn (CregisCdkClient $sdk) => $sdk->getUnitAddressByAccount(TEST_AUTHORIZATION_ID, 42, ['accountType' => 'PAYOUT']),
             'path' => '/api/thirdparty/treasury/address-by-account/42',
             'auth' => TEST_AUTHORIZATION_ID,
             'business' => ['accountType' => 'PAYOUT'],
         ],
         [
             'name' => 'pooling',
-            'invoke' => fn (CregisSDK $sdk) => $sdk->pooling(TEST_AUTHORIZATION_ID, $poolingReq),
+            'invoke' => fn (CregisCdkClient $sdk) => $sdk->pooling(TEST_AUTHORIZATION_ID, $poolingReq),
             'path' => '/api/thirdparty/treasury/pooling',
             'auth' => TEST_AUTHORIZATION_ID,
             'business' => $poolingReq,
         ],
         [
             'name' => 'listUnitAccount',
-            'invoke' => fn (CregisSDK $sdk) => $sdk->listUnitAccount(TEST_AUTHORIZATION_ID, 7),
+            'invoke' => fn (CregisCdkClient $sdk) => $sdk->listUnitAccount(TEST_AUTHORIZATION_ID, 7),
             'path' => '/api/thirdparty/treasury/list-unit-account/7',
             'auth' => TEST_AUTHORIZATION_ID,
             'business' => [],
         ],
         [
             'name' => 'createUnitAddress',
-            'invoke' => fn (CregisSDK $sdk) => $sdk->createUnitAddress(TEST_AUTHORIZATION_ID, [
+            'invoke' => fn (CregisCdkClient $sdk) => $sdk->createUnitAddress(TEST_AUTHORIZATION_ID, [
                 'unitId' => 1,
                 'accountType' => 'PAYOUT',
                 'network' => 'TRC20',
@@ -1371,84 +1371,84 @@ test('all 26 business endpoints: URL, method, business payload and signature', f
         ],
         [
             'name' => 'createUnitAddressByAccount',
-            'invoke' => fn (CregisSDK $sdk) => $sdk->createUnitAddressByAccount(TEST_AUTHORIZATION_ID, 5, 2),
+            'invoke' => fn (CregisCdkClient $sdk) => $sdk->createUnitAddressByAccount(TEST_AUTHORIZATION_ID, 5, 2),
             'path' => '/api/thirdparty/treasury/create-unit-address-by-account/5/2',
             'auth' => TEST_AUTHORIZATION_ID,
             'business' => [],
         ],
         [
             'name' => 'registerMerchant',
-            'invoke' => fn (CregisSDK $sdk) => $sdk->registerMerchant($merchantReq),
+            'invoke' => fn (CregisCdkClient $sdk) => $sdk->registerMerchant($merchantReq),
             'path' => '/api/thirdparty/merchant/register',
             'auth' => null,
             'business' => $merchantReq,
         ],
         [
             'name' => 'addUser',
-            'invoke' => fn (CregisSDK $sdk) => $sdk->addUser(TEST_AUTHORIZATION_ID, $userReq),
+            'invoke' => fn (CregisCdkClient $sdk) => $sdk->addUser(TEST_AUTHORIZATION_ID, $userReq),
             'path' => '/api/thirdparty/user/add',
             'auth' => TEST_AUTHORIZATION_ID,
             'business' => $userReq,
         ],
         [
             'name' => 'initBoard',
-            'invoke' => fn (CregisSDK $sdk) => $sdk->initBoard(TEST_AUTHORIZATION_ID, $boardReq),
+            'invoke' => fn (CregisCdkClient $sdk) => $sdk->initBoard(TEST_AUTHORIZATION_ID, $boardReq),
             'path' => '/api/thirdparty/board/init',
             'auth' => TEST_AUTHORIZATION_ID,
             'business' => $boardReq,
         ],
         [
             'name' => 'updateBoard',
-            'invoke' => fn (CregisSDK $sdk) => $sdk->updateBoard(TEST_AUTHORIZATION_ID, $updateBoardReq),
+            'invoke' => fn (CregisCdkClient $sdk) => $sdk->updateBoard(TEST_AUTHORIZATION_ID, $updateBoardReq),
             'path' => '/api/thirdparty/board/update',
             'auth' => TEST_AUTHORIZATION_ID,
             'business' => $updateBoardReq,
         ],
         [
             'name' => 'addCoins',
-            'invoke' => fn (CregisSDK $sdk) => $sdk->addCoins(TEST_AUTHORIZATION_ID, $addCoinsReq),
+            'invoke' => fn (CregisCdkClient $sdk) => $sdk->addCoins(TEST_AUTHORIZATION_ID, $addCoinsReq),
             'path' => '/api/thirdparty/treasury/add-coins',
             'auth' => TEST_AUTHORIZATION_ID,
             'business' => $addCoinsReq,
         ],
         [
             'name' => 'updateFundControl',
-            'invoke' => fn (CregisSDK $sdk) => $sdk->updateFundControl(TEST_AUTHORIZATION_ID, $fundControlReq),
+            'invoke' => fn (CregisCdkClient $sdk) => $sdk->updateFundControl(TEST_AUTHORIZATION_ID, $fundControlReq),
             'path' => '/api/thirdparty/treasury/fund-control-update',
             'auth' => TEST_AUTHORIZATION_ID,
             'business' => $fundControlReq,
         ],
         [
             'name' => 'updateWhitelist',
-            'invoke' => fn (CregisSDK $sdk) => $sdk->updateWhitelist(TEST_AUTHORIZATION_ID, $whitelistReq),
+            'invoke' => fn (CregisCdkClient $sdk) => $sdk->updateWhitelist(TEST_AUTHORIZATION_ID, $whitelistReq),
             'path' => '/api/thirdparty/treasury/whitelist-update',
             'auth' => TEST_AUTHORIZATION_ID,
             'business' => $whitelistReq,
         ],
         [
             'name' => 'createPayout',
-            'invoke' => fn (CregisSDK $sdk) => $sdk->createPayout(TEST_AUTHORIZATION_ID, $payoutReq),
+            'invoke' => fn (CregisCdkClient $sdk) => $sdk->createPayout(TEST_AUTHORIZATION_ID, $payoutReq),
             'path' => '/api/thirdparty/treasury/payout',
             'auth' => TEST_AUTHORIZATION_ID,
             'business' => $payoutReq,
         ],
         [
             'name' => 'listTransferOutOrders',
-            'invoke' => fn (CregisSDK $sdk) => $sdk->listTransferOutOrders(TEST_AUTHORIZATION_ID, $queryOptions),
+            'invoke' => fn (CregisCdkClient $sdk) => $sdk->listTransferOutOrders(TEST_AUTHORIZATION_ID, $queryOptions),
             'path' => '/api/thirdparty/treasury/transfer-out-orders',
             'auth' => TEST_AUTHORIZATION_ID,
             'business' => $queryOptions,
         ],
         [
             'name' => 'listTransferInOrders',
-            'invoke' => fn (CregisSDK $sdk) => $sdk->listTransferInOrders(TEST_AUTHORIZATION_ID, $queryOptions),
+            'invoke' => fn (CregisCdkClient $sdk) => $sdk->listTransferInOrders(TEST_AUTHORIZATION_ID, $queryOptions),
             'path' => '/api/thirdparty/treasury/transfer-in-orders',
             'auth' => TEST_AUTHORIZATION_ID,
             'business' => $queryOptions,
         ],
         [
             'name' => 'submitTask',
-            'invoke' => fn (CregisSDK $sdk) => $sdk->submitTask(TEST_AUTHORIZATION_ID, 'task-1', $submitReq),
+            'invoke' => fn (CregisCdkClient $sdk) => $sdk->submitTask(TEST_AUTHORIZATION_ID, 'task-1', $submitReq),
             'path' => '/api/thirdparty/treasury/submit-task/task-1',
             'auth' => TEST_AUTHORIZATION_ID,
             'business' => $submitReq,
@@ -1456,35 +1456,35 @@ test('all 26 business endpoints: URL, method, business payload and signature', f
         ],
         [
             'name' => 'listTasks',
-            'invoke' => fn (CregisSDK $sdk) => $sdk->listTasks(TEST_AUTHORIZATION_ID, $taskOptions),
+            'invoke' => fn (CregisCdkClient $sdk) => $sdk->listTasks(TEST_AUTHORIZATION_ID, $taskOptions),
             'path' => '/api/thirdparty/treasury/tasks',
             'auth' => TEST_AUTHORIZATION_ID,
             'business' => $taskOptions,
         ],
         [
             'name' => 'getTaskDetail',
-            'invoke' => fn (CregisSDK $sdk) => $sdk->getTaskDetail(TEST_AUTHORIZATION_ID, ['businessId' => 'B-1', 'taskType' => 'issues']),
+            'invoke' => fn (CregisCdkClient $sdk) => $sdk->getTaskDetail(TEST_AUTHORIZATION_ID, ['businessId' => 'B-1', 'taskType' => 'issues']),
             'path' => '/api/thirdparty/task/detail',
             'auth' => TEST_AUTHORIZATION_ID,
             'business' => ['businessId' => 'B-1', 'taskType' => 'issues'],
         ],
         [
             'name' => 'listActivities',
-            'invoke' => fn (CregisSDK $sdk) => $sdk->listActivities(TEST_AUTHORIZATION_ID, $queryOptions),
+            'invoke' => fn (CregisCdkClient $sdk) => $sdk->listActivities(TEST_AUTHORIZATION_ID, $queryOptions),
             'path' => '/api/thirdparty/treasury/activities',
             'auth' => TEST_AUTHORIZATION_ID,
             'business' => $queryOptions,
         ],
         [
             'name' => 'listFundRecords',
-            'invoke' => fn (CregisSDK $sdk) => $sdk->listFundRecords(TEST_AUTHORIZATION_ID, ['pageSize' => 20]),
+            'invoke' => fn (CregisCdkClient $sdk) => $sdk->listFundRecords(TEST_AUTHORIZATION_ID, ['pageSize' => 20]),
             'path' => '/api/thirdparty/treasury/fund-records',
             'auth' => TEST_AUTHORIZATION_ID,
             'business' => ['pageSize' => 20],
         ],
         [
             'name' => 'listUnitFundRecords',
-            'invoke' => fn (CregisSDK $sdk) => $sdk->listUnitFundRecords(TEST_AUTHORIZATION_ID),
+            'invoke' => fn (CregisCdkClient $sdk) => $sdk->listUnitFundRecords(TEST_AUTHORIZATION_ID),
             'path' => '/api/thirdparty/treasury/unit-fund-records',
             'auth' => TEST_AUTHORIZATION_ID,
             'business' => [],
@@ -1520,7 +1520,7 @@ test('all 26 business endpoints: URL, method, business payload and signature', f
 });
 
 test('listTasks sends empty business when no filters are given', function (): void {
-    $capture = captureBusinessCall('listTasks-empty', fn (CregisSDK $sdk) => $sdk->listTasks(TEST_AUTHORIZATION_ID));
+    $capture = captureBusinessCall('listTasks-empty', fn (CregisCdkClient $sdk) => $sdk->listTasks(TEST_AUTHORIZATION_ID));
     $body = decodeBody($capture['request']);
     assertSame([], $body['business']);
     assertStringContains('"business":{}', (string) $capture['request']->body);
@@ -1568,7 +1568,7 @@ test('HTTP error envelopes are mapped to SDKException with traceId and HTTP stat
             'traceId' => 'trace-9',
         ]),
     ]);
-    $sdk = new CregisSDK(makeConfig(), $transport);
+    $sdk = new CregisCdkClient(makeConfig(), $transport);
     $e = assertThrows(SDKException::class, function () use ($sdk): void {
         $sdk->listUnitAccount(TEST_AUTHORIZATION_ID, 1);
     });
@@ -1607,7 +1607,7 @@ test('HTTP status errors without envelope are mapped like Node', function (): vo
         new HttpResponse(404, 'not here'),
         new HttpResponse(500, json_encode(['code' => 500, 'message' => 'internal', 'traceId' => 't-500'])),
     ]);
-    $sdk = new CregisSDK(makeConfig(), $transport);
+    $sdk = new CregisCdkClient(makeConfig(), $transport);
 
     $e502 = assertThrows(SDKException::class, function () use ($sdk): void {
         $sdk->listUnitAccount(TEST_AUTHORIZATION_ID, 1);
@@ -1643,7 +1643,7 @@ test('malformed 2xx responses throw HTTP_REQUEST_FAILED', function (): void {
         new HttpResponse(200, ''),
         jsonResponse(200, ['message' => 'no code']),
     ]);
-    $sdk = new CregisSDK(makeConfig(), $transport);
+    $sdk = new CregisCdkClient(makeConfig(), $transport);
 
     foreach ([1, 2, 3] as $i) {
         $e = assertThrows(SDKException::class, function () use ($sdk): void {
@@ -1659,7 +1659,7 @@ test('transport timeout / network exceptions propagate and are retryable', funct
         new SDKException(SDKErrorCode::HTTP_TIMEOUT, 'Request timeout', 408),
         new SDKException(SDKErrorCode::HTTP_NETWORK_ERROR, 'Network error: connection refused', 0),
     ]);
-    $sdk = new CregisSDK(makeConfig(), $transport);
+    $sdk = new CregisCdkClient(makeConfig(), $transport);
 
     $timeout = assertThrows(SDKException::class, function () use ($sdk): void {
         $sdk->listUnitAccount(TEST_AUTHORIZATION_ID, 1);
@@ -1677,7 +1677,7 @@ test('transport timeout / network exceptions propagate and are retryable', funct
 
 test('custom transport can be injected through Config', function (): void {
     $transport = new MockTransport([okResponse([['id' => 9]])]);
-    $sdk = new CregisSDK(makeConfig(['transport' => $transport]));
+    $sdk = new CregisCdkClient(makeConfig(['transport' => $transport]));
     $result = $sdk->listUnitAccount(TEST_AUTHORIZATION_ID, 7);
     assertSame([['id' => 9]], $result);
     assertSame(1, count($transport->requests));
@@ -1685,7 +1685,7 @@ test('custom transport can be injected through Config', function (): void {
 });
 
 test('getAuthorizationUrl omits optional fields that are not supplied', function (): void {
-    $capture = captureBusinessCall('auth-no-optional', fn (CregisSDK $sdk) => $sdk->getAuthorizationUrl(['state' => 's']));
+    $capture = captureBusinessCall('auth-no-optional', fn (CregisCdkClient $sdk) => $sdk->getAuthorizationUrl(['state' => 's']));
     $body = decodeBody($capture['request']);
     assertSame(['state' => 's'], $body['business']);
     assertFalse(array_key_exists('permissions', $body['business']));
@@ -1695,7 +1695,7 @@ test('getAuthorizationUrl omits optional fields that are not supplied', function
 
 test('submitTask calls endpoint and returns void (no result)', function (): void {
     $transport = new MockTransport([okResponse(['ignored' => true])]);
-    $sdk = new CregisSDK(makeConfig(), $transport);
+    $sdk = new CregisCdkClient(makeConfig(), $transport);
     $result = $sdk->submitTask(TEST_AUTHORIZATION_ID, 'task-9', ['confirmed' => true]);
     assertNull($result);
     $request = $transport->lastRequest();
@@ -1705,8 +1705,8 @@ test('submitTask calls endpoint and returns void (no result)', function (): void
     assertResourceSignature($body, TEST_AUTHORIZATION_ID, 'submitTask');
 });
 
-test('CregisSDK onCallback returns handler exceptions to caller after verification', function (): void {
-    $sdk = new CregisSDK(makeConfig());
+test('CregisCdkClient onCallback returns handler exceptions to caller after verification', function (): void {
+    $sdk = new CregisCdkClient(makeConfig());
     $request = callbackRequest(['x' => 1]);
     $thrown = assertThrows(RuntimeException::class, function () use ($sdk, $request): void {
         $sdk->onCallback($request, static function (): void {

@@ -14,7 +14,7 @@ final class SdkInfo
     public const NAME = 'cregis-cdk/openplatform-php';
 
     /** Package version */
-    public const VERSION = '0.1.0';
+    public const VERSION = '0.2.0';
 
     /** Implementation language reported to the gateway */
     public const LANGUAGE = 'php';
