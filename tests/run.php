@@ -321,9 +321,9 @@ function decodeBody(HttpRequest $request): array
 function assertSdkHeaders(HttpRequest $request): void
 {
     assertSame('application/json', $request->headers['Content-Type'] ?? null, 'Content-Type');
-    assertSame('cregis-cdk/openplatform-php/0.2.0 (php)', $request->headers['User-Agent'] ?? null, 'User-Agent');
+    assertSame('cregis-cdk/openplatform-php/0.2.1 (php)', $request->headers['User-Agent'] ?? null, 'User-Agent');
     assertSame('cregis-cdk/openplatform-php', $request->headers['X-SDK-Name'] ?? null, 'X-SDK-Name');
-    assertSame('0.2.0', $request->headers['X-SDK-Version'] ?? null, 'X-SDK-Version');
+    assertSame('0.2.1', $request->headers['X-SDK-Version'] ?? null, 'X-SDK-Version');
     assertSame('php', $request->headers['X-SDK-Language'] ?? null, 'X-SDK-Language');
 }
 
@@ -386,9 +386,9 @@ section('Config and SDK identification');
 
 test('SdkInfo constants and User-Agent', function (): void {
     assertSame('cregis-cdk/openplatform-php', SdkInfo::NAME);
-    assertSame('0.2.0', SdkInfo::VERSION);
+    assertSame('0.2.1', SdkInfo::VERSION);
     assertSame('php', SdkInfo::LANGUAGE);
-    assertSame('cregis-cdk/openplatform-php/0.2.0 (php)', SdkInfo::userAgent());
+    assertSame('cregis-cdk/openplatform-php/0.2.1 (php)', SdkInfo::userAgent());
 });
 
 test('Config defaults and safe getConfig (never exposes appSecret)', function (): void {

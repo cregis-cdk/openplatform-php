@@ -21,7 +21,7 @@
 
 # Cregis OpenPlatform PHP SDK
 
-**Current version: 0.2.0** · Composer package: `cregis-cdk/openplatform-php` · Namespace: `CregisCdk\OpenPlatform`
+**Current version: 0.2.1** · Composer package: `cregis-cdk/openplatform-php` · Namespace: `CregisCdk\OpenPlatform`
 
 ---
 
@@ -343,9 +343,9 @@ Every request carries identifying headers in the same format as the Node SDK:
 ```text
 Content-Type: application/json
 Accept: application/json
-User-Agent: cregis-cdk/openplatform-php/0.2.0 (php)
+User-Agent: cregis-cdk/openplatform-php/0.2.1 (php)
 X-SDK-Name: cregis-cdk/openplatform-php
-X-SDK-Version: 0.2.0
+X-SDK-Version: 0.2.1
 X-SDK-Language: php
 ```
 

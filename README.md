@@ -21,7 +21,7 @@
 
 # Cregis OpenPlatform PHP SDK
 
-**当前版本：0.2.0** · Composer 包：`cregis-cdk/openplatform-php` · 命名空间：`CregisCdk\OpenPlatform`
+**当前版本：0.2.1** · Composer 包：`cregis-cdk/openplatform-php` · 命名空间：`CregisCdk\OpenPlatform`
 
 ---
 
@@ -343,9 +343,9 @@ PHP 无法区分空数组 `[]` 与空对象 `{}`，SDK 约定：
 ```text
 Content-Type: application/json
 Accept: application/json
-User-Agent: cregis-cdk/openplatform-php/0.2.0 (php)
+User-Agent: cregis-cdk/openplatform-php/0.2.1 (php)
 X-SDK-Name: cregis-cdk/openplatform-php
-X-SDK-Version: 0.2.0
+X-SDK-Version: 0.2.1
 X-SDK-Language: php
 ```
 
