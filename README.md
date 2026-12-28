@@ -483,8 +483,7 @@ $result = $sdk->getAuthorizationUrl([
 
 | 字段 | 类型 | 必填 | 说明 |
 |------|------|------|------|
-| `legalName` | `string` | 是 | 企业法定名称 |
-| `appId` | `string` | 是 | 开发者应用 ID |
+| `legalName` | `string` | 是 | 企业法定名称（`appId` 由网关按 `basic.appId` 自动注入，无需传递） |
 | `alias` | `string` | 否 | 三方侧企业标识 |
 | `email` | `string` | 否 | 企业联系邮箱 |
 | `dbaName` | `string` | 否 | 商号 |

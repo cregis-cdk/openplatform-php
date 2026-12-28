@@ -483,8 +483,7 @@ Create addresses by account ID. Returns `AccountAddressVO[]` (returns `null` whe
 
 | Field | Type | Required | Description |
 |------|------|------|------|
-| `legalName` | `string` | Yes | Enterprise legal name |
-| `appId` | `string` | Yes | Developer app ID |
+| `legalName` | `string` | Yes | Enterprise legal name (`appId` is injected by the gateway from `basic.appId`, no need to pass it) |
 | `alias` | `string` | No | Third-party-side enterprise identifier |
 | `email` | `string` | No | Enterprise contact email |
 | `dbaName` | `string` | No | Doing-business-as name |

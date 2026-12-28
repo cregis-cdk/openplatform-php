@@ -1146,7 +1146,7 @@ test('HTTP headers, timeout, URL joining and Basic Authorization are sent', func
 });
 
 test('registerMerchant uses Basic signing by default and Resource when authorizationId is given', function (): void {
-    $req = ['legalName' => 'Acme', 'appId' => TEST_APP_ID];
+    $req = ['legalName' => 'Acme'];
 
     $transport = new MockTransport([okResponse(['alreadyExists' => false])]);
     $sdk = new CregisCdkClient(makeConfig(), $transport);
@@ -1262,7 +1262,7 @@ test('all 26 business endpoints: URL, method, business payload and signature', f
         'merchantType' => 'NON_FINANCIAL_CORPORATE',
     ];
     $submitReq = ['confirmed' => true];
-    $merchantReq = ['legalName' => 'Acme', 'appId' => TEST_APP_ID];
+    $merchantReq = ['legalName' => 'Acme'];
     $userReq = ['email' => 'u@example.com', 'password' => 'Password1!'];
     $boardReq = ['guardians' => ['g1'], 'threshold' => 1];
     $updateBoardReq = ['threshold' => 2, 'validUntilTime' => 1440];
